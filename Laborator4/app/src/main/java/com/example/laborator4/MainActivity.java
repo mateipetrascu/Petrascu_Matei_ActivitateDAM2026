@@ -4,13 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
 
@@ -25,17 +20,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-
-        ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.main), (v, insets) -> {
-                    Insets systemBars = insets.getInsets(
-                            WindowInsetsCompat.Type.systemBars());
-                    v.setPadding(systemBars.left, systemBars.top,
-                            systemBars.right, systemBars.bottom);
-                    return insets;
-                });
 
         tvRezultat = findViewById(R.id.tvRezultat);
         listaMape = new ArrayList<>();
@@ -44,69 +29,40 @@ public class MainActivity extends AppCompatActivity {
         Button btnVeziMape = findViewById(R.id.btnVeziMape);
 
         btnAdaugaMapa.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    AdaugaMapaActivity.class
-            );
-
+            Intent intent = new Intent(this, AdaugaMapaActivity.class);
             startActivityForResult(intent, CERERE_ADAUGARE_MAPA);
         });
 
         btnVeziMape.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    ListaMapeActivity.class
-            );
-
-            intent.putExtra("listaMape", listaMape);
+            Intent intent = new Intent(this, ListaMapeActivity.class);
+            intent.putParcelableArrayListExtra("listaMape", listaMape);
 
             startActivityForResult(intent, CERERE_LISTA_MAPE);
         });
+
+        afiseazaUltimaMapa();
     }
 
     @Override
-    protected void onActivityResult(
-            int requestCode, int resultCode, Intent data) {
-
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == CERERE_ADAUGARE_MAPA
-                && resultCode == RESULT_OK
-                && data != null) {
+        if (resultCode != RESULT_OK || data == null) {
+            return;
+        }
 
-            Bundle date = data.getExtras();
+        if (requestCode == CERERE_ADAUGARE_MAPA) {
+            Mapa mapa = data.getParcelableExtra("mapa");
 
-            if (date != null) {
-                Mapa mapa = new Mapa(
-                        date.getString("denumire"),
-                        date.getInt("numarFoi"),
-                        date.getBoolean("areBuzunar"),
-                        date.getString("culoare"),
-                        date.getString("material"),
-                        date.getFloat("importanta"),
-                        date.getBoolean("impermeabila")
-                );
-
+            if (mapa != null) {
                 listaMape.add(mapa);
                 afiseazaUltimaMapa();
-
-                Toast.makeText(
-                        this,
-                        "Mapa a fost adăugată: "
-                                + mapa.getDenumire(),
-                        Toast.LENGTH_LONG
-                ).show();
             }
         }
 
-        if (requestCode == CERERE_LISTA_MAPE
-                && resultCode == RESULT_OK
-                && data != null) {
-
+        if (requestCode == CERERE_LISTA_MAPE) {
             ArrayList<Mapa> listaActualizata =
-                    (ArrayList<Mapa>) data.getSerializableExtra(
-                            "listaMape"
-                    );
+                    data.getParcelableArrayListExtra("listaMape");
 
             if (listaActualizata != null) {
                 listaMape = listaActualizata;
@@ -117,14 +73,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void afiseazaUltimaMapa() {
         if (listaMape.isEmpty()) {
-            tvRezultat.setText(
-                    "Încă nu ai adăugat nicio mapă."
-            );
+            tvRezultat.setText("Încă nu ai adăugat nicio mapă.");
         } else {
-            Mapa ultimaMapa = listaMape.get(
-                    listaMape.size() - 1
-            );
-
+            Mapa ultimaMapa = listaMape.get(listaMape.size() - 1);
             tvRezultat.setText(ultimaMapa.toString());
         }
     }

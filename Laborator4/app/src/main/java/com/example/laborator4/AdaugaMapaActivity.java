@@ -12,11 +12,7 @@ import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class AdaugaMapaActivity extends AppCompatActivity {
 
@@ -28,20 +24,12 @@ public class AdaugaMapaActivity extends AppCompatActivity {
     private RatingBar rbImportanta;
     private Switch swImpermeabila;
 
+    private int pozitie = -1;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_adauga_mapa);
-
-        ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.main), (v, insets) -> {
-                    Insets systemBars = insets.getInsets(
-                            WindowInsetsCompat.Type.systemBars());
-                    v.setPadding(systemBars.left, systemBars.top,
-                            systemBars.right, systemBars.bottom);
-                    return insets;
-                });
 
         etDenumire = findViewById(R.id.etDenumire);
         etNumarFoi = findViewById(R.id.etNumarFoi);
@@ -65,9 +53,35 @@ public class AdaugaMapaActivity extends AppCompatActivity {
 
         spMaterial.setAdapter(adapter);
 
+        Mapa mapaDeEditat = getIntent().getParcelableExtra("mapa");
+        pozitie = getIntent().getIntExtra("pozitie", -1);
+
+        if (mapaDeEditat != null) {
+            completeazaCampuri(mapaDeEditat);
+        }
+
         Button btnSalveaza = findViewById(R.id.btnSalveazaMapa);
 
         btnSalveaza.setOnClickListener(v -> salveazaMapa());
+    }
+
+    private void completeazaCampuri(Mapa mapa) {
+        etDenumire.setText(mapa.getDenumire());
+        etNumarFoi.setText(String.valueOf(mapa.getNumarFoi()));
+        cbBuzunar.setChecked(mapa.isAreBuzunar());
+
+        rbAlbastra.setChecked("Albastră".equals(mapa.getCuloare()));
+
+        for (int i = 0; i < spMaterial.getCount(); i++) {
+            if (spMaterial.getItemAtPosition(i).toString()
+                    .equals(mapa.getMaterial())) {
+                spMaterial.setSelection(i);
+                break;
+            }
+        }
+
+        rbImportanta.setRating(mapa.getImportanta());
+        swImpermeabila.setChecked(mapa.isImpermeabila());
     }
 
     private void salveazaMapa() {
@@ -97,7 +111,8 @@ public class AdaugaMapaActivity extends AppCompatActivity {
         }
 
         String culoare = rbAlbastra.isChecked()
-                ? "Albastră" : "Roșie";
+                ? "Albastră"
+                : "Roșie";
 
         String material = spMaterial.getSelectedItem().toString();
 
@@ -112,18 +127,19 @@ public class AdaugaMapaActivity extends AppCompatActivity {
         );
 
         Intent rezultat = new Intent();
-        Bundle date = new Bundle();
+        rezultat.putExtra("mapa", mapa);
+        rezultat.putExtra("pozitie", pozitie);
 
-        date.putString("denumire", mapa.getDenumire());
-        date.putInt("numarFoi", mapa.getNumarFoi());
-        date.putBoolean("areBuzunar", mapa.isAreBuzunar());
-        date.putString("culoare", mapa.getCuloare());
-        date.putString("material", mapa.getMaterial());
-        date.putFloat("importanta", mapa.getImportanta());
-        date.putBoolean("impermeabila", mapa.isImpermeabila());
-
-        rezultat.putExtras(date);
         setResult(RESULT_OK, rezultat);
+
+        Toast.makeText(
+                this,
+                pozitie == -1
+                        ? "Mapa a fost adăugată."
+                        : "Mapa a fost modificată.",
+                Toast.LENGTH_SHORT
+        ).show();
+
         finish();
     }
 }
