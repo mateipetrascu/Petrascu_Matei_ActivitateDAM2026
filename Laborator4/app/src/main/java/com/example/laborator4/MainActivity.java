@@ -40,6 +40,18 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(intent, CERERE_LISTA_MAPE);
         });
 
+        Button btnGalerieMape =
+                findViewById(R.id.btnGalerieMape);
+
+        btnGalerieMape.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    GaleriaMapeActivity.class
+            );
+
+            startActivity(intent);
+        });
+
         afiseazaUltimaMapa();
     }
 
