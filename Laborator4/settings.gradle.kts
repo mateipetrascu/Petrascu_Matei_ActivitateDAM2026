@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Laborator4"
 include(":app")
- 
+include(":laborator9vreme")
